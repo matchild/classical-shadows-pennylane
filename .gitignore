@@ -2,6 +2,8 @@
 /refs
 AGENTS.md
 __pycache__/
+dataset/
+presets/
 
 /.quarto/
 **/*.quarto_ipynb
