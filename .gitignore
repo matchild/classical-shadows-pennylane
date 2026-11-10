@@ -7,3 +7,5 @@ presets/
 
 /.quarto/
 **/*.quarto_ipynb
+
+oracle_sketching_paper.ipynb
