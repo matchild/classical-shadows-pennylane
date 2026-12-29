@@ -219,7 +219,7 @@ RZ(-2 \ \textcolor{blue}{\phi_d})}_{d \text{ times}}
 \ket{\psi_0} = \frac{1}{\sqrt{N}} \sum_j^N \ket j = \sqrt{\frac{N-1}{N}} \ket{m^\perp} + \frac{1}{\sqrt{N}} \ket m
 \]</span></p>
 <p>QSVT theorem tells us that, for odd <span class="math inline">\(d\)</span>, <span class="math display">\[
-U_\phi = \hat{\Pi}_{\phi_1} \ V \prod_{k=1}^{(d-1)/2} \left[ \Pi_{\phi_{2k}} \ V^\dagger \ \hat{\Pi}_{\phi_{2k+1}} \ V \right] \ = \
+U_\phi = \Pi^L_{\phi_0} \ V \prod_{k=1}^{(d-1)/2} \left[ \Pi^R_{\phi_{2k-1}} \ V^\dagger \ \Pi^L_{\phi_{2k}} \ V \right] \ = \
 \begin{bmatrix}
 \sum_j  \text{Poly}(\sigma_j) \ \ket{w_j} \bra{v_j}           &amp;        \cdot     \\
 \cdot     &amp;            \cdot
@@ -229,10 +229,12 @@ U_\phi = \hat{\Pi}_{\phi_1} \ V \prod_{k=1}^{(d-1)/2} \left[ \Pi_{\phi_{2k}} \ V
 V = I, \quad \quad a= \frac{1}{\sqrt{N}}
 \]</span></p>
 <p>This reduces our target QSVT transformation to:</p>
-<p><span class="math display">\[
-\begin{align*}
+<p>$$ <span class="math display">\[\begin{align}
 U_\phi
-&amp;= \hat{\Pi}_{\phi_0} \ \prod_{k=1}^{(d-1)/2} \left[ \Pi_{\phi_{2k-1}} \  \ \hat{\Pi}_{\phi_{2k}}  \right] \ \approx
+&amp;= \Pi^L_{\phi_0} \ \prod_{k=1}^{(d-1)/2} \left[ \Pi^R_{\phi_{2k-1}} \  \ \Pi^L_{\phi_{2k}}  \right] \
+
+\approx
+
 \begin{bmatrix}
 \text{sgn}(a) \ \ket m \bra{\psi_0}           &amp;        \cdot     \\
 \cdot     &amp;            \cdot
@@ -243,12 +245,11 @@ U_\phi
 \cdot &amp; \cdot
 \end{bmatrix}
 \\
-&amp;= \hat{\Pi}_0  \ \cdot \ \Pi_1 \ \hat{\Pi}_2  \ \cdot \ \dots \ \cdot \ \Pi_{d-2} \ \hat{\Pi}_{d-1}
-\end{align*}
-\]</span></p>
-<p>Here, we define left projector <span class="math inline">\(\hat{\Pi}\)</span> and right projector <span class="math inline">\(\Pi\)</span></p>
+&amp;= \Pi^L_0  \ \cdot \ \Pi^R_1 \ \Pi^L_2  \ \cdot \ \dots \ \cdot \ \Pi^R_{d-2} \ \Pi^L_{d-1}
+\end{align}\]</span> $$</p>
+<p>Here, we define left projector <span class="math inline">\(\Pi^L\)</span> and right projector <span class="math inline">\(\Pi^R\)</span></p>
 <p><span class="math display">\[
-\text{PL} = \hat{\Pi} = \ket m \bra m, \quad \text{PR} =\Pi = \ket{\psi_0} \bra{\psi_0}, \quad \hat{\Pi} \ \Pi = a \ \ket m \bra{\psi_0}
+\Pi^L = \ket m \bra m, \quad \Pi^R = \ket{\psi_0} \bra{\psi_0}, \quad \Pi^L \ \Pi^R = a \ \ket m \bra{\psi_0}
 \]</span></p>
 <section id="calculate-qsvt-angles" class="level3">
 <h3 class="anchored" data-anchor-id="calculate-qsvt-angles">1. Calculate QSVT angles</h3>
@@ -273,11 +274,17 @@ U_\phi
 <span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="co"># compute phase angles</span></span>
 <span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>qsvt_angles <span class="op">=</span> qp.poly_to_angles(poly_monomial, <span class="st">"QSVT"</span>, angle_solver<span class="op">=</span><span class="st">'iterative'</span>)</span>
 <span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"QSVT angles (20 values):"</span>, np.<span class="bu">round</span>(qsvt_angles, <span class="dv">4</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="co"># fold (d+1)-th angle into phi[0] to match the d-angle Huang formula</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>qsvt_angles_folded <span class="op">=</span> qsvt_angles[:<span class="op">-</span><span class="dv">1</span>].copy()</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>qsvt_angles_folded[<span class="dv">0</span>] <span class="op">+=</span> qsvt_angles[<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"QSVT angles (19 values):"</span>, np.<span class="bu">round</span>(qsvt_angles_folded, <span class="dv">4</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>QSVT angles (20 values): [-1.508   1.5082  1.6364  1.4974  1.6588  1.4586  1.7219  1.3532  1.9282
+<pre><code>QSVT angles (19 values): [-1.4452  1.5082  1.6364  1.4974  1.6588  1.4586  1.7219  1.3532  1.9282
   0.7327  0.7327  1.9282  1.3532  1.7219  1.4586  1.6588  1.4974  1.6364
-  1.5082  0.0628]</code></pre>
+  1.5082]</code></pre>
 </div>
 </div>
 </section>
@@ -339,58 +346,31 @@ U_\phi
 <span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="at">@qp.qnode</span>(dev)</span>
 <span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> QSVTsearch(phi_vec, anc, reg, target, verbose<span class="op">=</span><span class="va">False</span>):</span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    <span class="co"># make sure that we have an odd degree polynomial and therefore an even number of angles</span></span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span>(<span class="bu">len</span>(phi_vec)<span class="op">%</span><span class="dv">2</span><span class="op">==</span><span class="dv">0</span>)</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    <span class="co"># make sure that we have an odd degree polynomial</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span>(<span class="bu">len</span>(phi_vec)<span class="op">%</span><span class="dv">2</span><span class="op">!=</span><span class="dv">0</span>)</span>
 <span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    <span class="co"># prepare initial superposition</span></span>
 <span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> q <span class="kw">in</span> reg:</span>
 <span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>        qp.H(q)</span>
 <span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    <span class="co"># apply qsvt sequence</span></span>
-<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    idx <span class="op">=</span> <span class="bu">len</span>(phi_vec)<span class="op">-</span><span class="dv">1</span></span>
-<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> idx <span class="op">&gt;=</span> <span class="dv">2</span>:</span>
-<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>        idx<span class="op">-=</span><span class="dv">1</span></span>
-<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span>(verbose):</span>
-<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>            <span class="bu">print</span>(<span class="ss">f'L[</span><span class="sc">{</span>idx<span class="sc">}</span><span class="ss">]'</span>)</span>
-<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>        PL(phi_vec[idx], anc, reg, target)</span>
-<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>        idx<span class="op">-=</span><span class="dv">1</span></span>
-<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span>(verbose):</span>
-<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>            <span class="bu">print</span>(<span class="ss">f'R[</span><span class="sc">{</span>idx<span class="sc">}</span><span class="ss">]'</span>)</span>
-<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>        PR(phi_vec[idx], anc, reg)</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    k <span class="op">=</span> <span class="bu">len</span>(phi_vec) <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    PL(phi_vec[k], anc, reg, target)  <span class="co"># Pi^L d-1</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>    k<span class="op">-=</span><span class="dv">1</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> k<span class="op">&gt;=</span><span class="dv">0</span>:</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>        PR(phi_vec[k], anc, reg)</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>        k<span class="op">-=</span><span class="dv">1</span>  </span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>        PL(phi_vec[k], anc, reg, target)</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>        k<span class="op">-=</span><span class="dv">1</span></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> qp.probs()</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> verbose:</span>
-<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">'L[0]'</span>)</span>
-<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>    PL(phi_vec[<span class="dv">0</span>], anc, reg, target)</span>
-<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>        </span>
-<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> qp.probs()</span>
-<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a><span class="co"># run the circuit and extract the probability of obtaining the target state</span></span>
-<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a>tgt_prob <span class="op">=</span> QSVTsearch(qsvt_angles, anc, reg, tgt_binary, verbose<span class="op">=</span><span class="va">True</span>)[tgt_state]</span>
-<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Target probability = </span><span class="sc">{</span>tgt_prob<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a><span class="co"># run the circuit and extract the probability of obtaining the target state</span></span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>tgt_prob <span class="op">=</span> QSVTsearch(qsvt_angles_folded, anc, reg, tgt_binary, verbose<span class="op">=</span><span class="va">True</span>)[tgt_state]</span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Target probability = </span><span class="sc">{</span>tgt_prob<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>L[18]
-R[17]
-L[16]
-R[15]
-L[14]
-R[13]
-L[12]
-R[11]
-L[10]
-R[9]
-L[8]
-R[7]
-L[6]
-R[5]
-L[4]
-R[3]
-L[2]
-R[1]
-L[0]
-Target probability = 0.979978831056876</code></pre>
+<pre><code>Target probability = 0.9799788310568758</code></pre>
 </div>
 </div>
 </section>
