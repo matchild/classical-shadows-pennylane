@@ -74,7 +74,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="hamiltonian_simulation_files/libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="hamiltonian_simulation_files/libs/bootstrap/bootstrap.min.js"></script>
 <link href="hamiltonian_simulation_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="hamiltonian_simulation_files/libs/bootstrap/bootstrap-bbd96bf0c6feb7daed160bcbb8af0973.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="hamiltonian_simulation_files/libs/bootstrap/bootstrap-0af6acb6d5bb91faec4c31c83db6daca.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -133,12 +133,6 @@ window.Quarto = {
 </header>
 
 
-<div id="cc8b34a2" class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pennylane <span class="im">as</span> qp</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
 <p>This is a pedagogical implementation of two main quantum simulation algorithms applied to the transverse field Ising model. The part concerning Quantum Singular Value Transformation (QSVT) is based on <a href="https://arxiv.org/abs/2105.02859">A Grand Unification of Quantum Algorithms</a> by John M. Martyn et al.&nbsp;and borrows its notation.</p>
 <p>Please note that the code below is meant to closely reproduce textbook algorithms and intentionally ignores optimizations that may reduce the clearness.</p>
 <section id="qubit-transverse-field-ising-model" class="level3">
@@ -153,6 +147,12 @@ window.Quarto = {
 <p>First, we set up a baseline using exact state-vector evolution. We evaluate <span class="math inline">\(e^{- i Ht}\)</span> through its Taylor series after diagonalizing <span class="math inline">\(H = V D V^\dagger\)</span>. <span class="math inline">\(\{E_k\}\)</span> are the eigenvalues and the columns of <span class="math inline">\(V\)</span> are the eigenvectors <span class="math inline">\(\vert{}E_k\rangle\)</span>.</p>
 <p><span class="math display">\[e^{-iHt} = V \ e^{-iDt} \ V^\dagger = V \begin{pmatrix} e^{-iE_0 t} &amp; &amp; 0 \\ &amp; \ddots &amp; \\ 0 &amp; &amp; e^{-iE_{N-1} t} \end{pmatrix} V^\dagger\]</span></p>
 <p><span class="math display">\[\vert{}\psi(t)\rangle = \sum_{k=0}^{N-1} c_k \, e^{-i E_k t} \vert{}E_k\rangle, \qquad c_k = \langle E_k \vert{} \psi_0 \rangle\]</span></p>
+<div id="8eacd117" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pennylane <span class="im">as</span> qp</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 <div id="30863145" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> expval_over_time(op_mat, psis):</span>
